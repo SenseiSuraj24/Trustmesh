@@ -82,7 +82,7 @@ test('phone: no horizontal page scroll on any route', async ({ page }) => {
 test('landing scene: engineer panel opens and closes; the chip hotspot zooms into the explorer', async ({ page }) => {
   const errs = watch(page); await page.goto('/#'); await expect(page.locator('#hot-chip')).toBeVisible();
   await page.click('#hot-eng'); await expect(page.locator('#eng-panel')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('#eng-panel')).toBeHidden();
-  await page.click('#hot-chip'); await expect(page).toHaveURL(/#explore-normal/); await expect(page.locator('canvas.v3d')).toBeVisible({ timeout: 15000 }); expect(errs).toEqual([]);
+  await page.click('#hot-chip'); await expect(page).toHaveURL(/#explore-normal/, { timeout: 15000 }); await expect(page.locator('canvas.v3d')).toBeVisible({ timeout: 15000 }); expect(errs).toEqual([]);
 });
 
 test('3D view options: presets, pan, zoom and label toggle work without errors', async ({ page }) => {

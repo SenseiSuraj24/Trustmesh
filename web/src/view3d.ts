@@ -28,7 +28,7 @@ export class View3D {
   private ctl!: OrbitControls; private tiles = new Map<number, Tile>(); private extra: { el: HTMLElement; p: THREE.Vector3 }[] = [];
   private packets = new Map<number, THREE.Object3D>(); private pktLayer = new THREE.Group(); private labels!: HTMLElement; private ray = new THREE.Raycaster(); private routers: THREE.Mesh[] = [];
   private links: { a: number; b: number; mats: THREE.MeshStandardMaterial[] }[] = []; private ro!: ResizeObserver; private selected: number | null = null; private down = { x: 0, y: 0 };
-  private showLabels = true; private hover: number | null = null;
+  private showLabels = true; private hover: number | null = null; private dirty = true; private lastKey = '';
 
   constructor(private host: HTMLElement, private onSelect: (id: number | null) => void) {
     try { this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { this.ok = false; return; }
@@ -206,12 +206,12 @@ export class View3D {
   }
 
   // ------------------------------------------------------------------ camera API (used by the explorer's controls)
-  preset(name: string, instant = false) { const p = PRESETS[name] ?? PRESETS.angled; this.cam.position.set(...p); this.ctl.target.copy(TARGET); this.cam.lookAt(TARGET); if (!instant) this.ctl.update(); }
+  preset(name: string, instant = false) { const p = PRESETS[name] ?? PRESETS.angled; this.cam.position.set(...p); this.ctl.target.copy(TARGET); this.cam.lookAt(TARGET); if (!instant) this.ctl.update(); this.dirty = true; }
   reset() { this.preset('angled'); }
-  pan(dx: number, dz: number) { const fwd = TARGET.clone().sub(this.cam.position).setY(0).normalize(); const right = new THREE.Vector3(-fwd.z, 0, fwd.x); const d = right.multiplyScalar(dx * 6).add(fwd.multiplyScalar(dz * 6)); this.cam.position.add(d); this.ctl.target.add(d); }
-  zoom(f: number) { const v = this.cam.position.clone().sub(this.ctl.target).multiplyScalar(f); const L = Math.min(150, Math.max(22, v.length())); this.cam.position.copy(this.ctl.target.clone().add(v.setLength(L))); }
-  setLabels(on: boolean) { this.showLabels = on; this.labels.style.display = on ? '' : 'none'; }
-  resize() { const w = this.host.clientWidth || 800, h = this.host.clientHeight || 500; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  pan(dx: number, dz: number) { const fwd = TARGET.clone().sub(this.cam.position).setY(0).normalize(); const right = new THREE.Vector3(-fwd.z, 0, fwd.x); const d = right.multiplyScalar(dx * 6).add(fwd.multiplyScalar(dz * 6)); this.cam.position.add(d); this.ctl.target.add(d); this.dirty = true; }
+  zoom(f: number) { const v = this.cam.position.clone().sub(this.ctl.target).multiplyScalar(f); const L = Math.min(150, Math.max(22, v.length())); this.cam.position.copy(this.ctl.target.clone().add(v.setLength(L))); this.dirty = true; }
+  setLabels(on: boolean) { this.showLabels = on; this.labels.style.display = on ? '' : 'none'; this.dirty = true; }
+  resize() { const w = this.host.clientWidth || 800, h = this.host.clientHeight || 500; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.dirty = true; }
   private hit(e: PointerEvent): number | null {
     const rc = this.r.domElement.getBoundingClientRect(); const v = new THREE.Vector2(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
     this.ray.setFromCamera(v, this.cam); const h = this.ray.intersectObjects([...this.tiles.values()].map((t) => t.mesh), false)[0]; return h ? (h.object.userData.id as number) : null;
@@ -220,6 +220,10 @@ export class View3D {
 
   // ------------------------------------------------------------------ per-frame state
   render(st: SimState, pkts: Packet[], selected: number | null, focus: string[]) {
+    // Draw only when something changed (camera, sim cycle, selection, hover, focus): an idle 3D view costs ~nothing.
+    const moved = this.ctl.update(); const key = `${st.cycle}|${selected}|${this.hover}|${focus.join(',')}`;
+    if (!moved && !this.dirty && key === this.lastKey) return;
+    this.dirty = false; this.lastKey = key;
     const c = st.cycle; this.selected = selected;
     for (const [id, t] of this.tiles) {
       let col = 0, k = 0;
@@ -245,7 +249,7 @@ export class View3D {
       o.position.copy(this.pos(from)).lerp(this.pos(to), f); o.position.y += 1.3 + Math.sin(f * Math.PI) * 0.6; o.rotation.y += 0.06; seen.add(p.id);
     }
     for (const [id, o] of this.packets) if (!seen.has(id)) { this.pktLayer.remove(o); this.packets.delete(id); }
-    this.ctl.update(); this.r.render(this.scene, this.cam);
+    this.r.render(this.scene, this.cam);
     if (!this.showLabels) return;
     const w = this.host.clientWidth, h = this.host.clientHeight; const v = new THREE.Vector3();
     const place = (el: HTMLElement, p: THREE.Vector3, edge = 1.05) => { v.copy(p).project(this.cam); const on = v.z < 1 && Math.abs(v.x) < edge && v.y < edge && v.y > -edge; el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -100%)`; el.style.opacity = on ? '1' : '0'; };

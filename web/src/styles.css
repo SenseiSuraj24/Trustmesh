@@ -159,7 +159,7 @@ button:hover, .btn:hover { border-color:var(--faint); transform:translateY(-1px)
 /* ===== landing scene ===== */
 .scene-host { margin:0; padding:0; }
 .scene { position:relative; height:calc(100svh - 61px); min-height:520px; max-height:1000px; overflow:hidden; background:#d9dde2; isolation:isolate; }
-.scene-stage { position:absolute; inset:0; transform-origin:var(--ox,50%) var(--oy,50%); animation:sceneIn 1.6s cubic-bezier(.2,.7,.2,1) both; }
+.scene-stage { position:absolute; inset:0; will-change:transform; transform-origin:var(--ox,50%) var(--oy,50%); animation:sceneIn 1.6s cubic-bezier(.2,.7,.2,1) both; }
 .scene-svg { width:100%; height:100%; display:block; }
 @keyframes sceneIn { from { transform:scale(1.06); filter:brightness(1.15) saturate(.7); } to { transform:none; filter:none; } }
 .scene.zooming .scene-stage { transition:transform .75s cubic-bezier(.65,0,.35,1); transform:scale(5.5); animation:none; }

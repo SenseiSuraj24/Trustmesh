@@ -143,13 +143,57 @@ function cart() {
   const tq = (xa: number, xb: number, ta: number, tb: number, attrs: string, lift = 0) => poly([T(xa, ta), T(xb, ta), T(xb, tb), T(xa, tb)].map(([x, y, z]) => [x, y + lift, z - lift * 0.4] as [number, number, number]), attrs);
   s += poly([[cx0, yt, cz0], [cx0, yb, cz0], T(cx0, 1), [cx0, yt, cz1]], 'fill="#121418"');
   s += poly([[cx0, yt, cz0], [cx1, yt, cz0], [cx1, yb, cz0], [cx0, yb, cz0]], 'fill="#1a1d22"');
-  s += tq(cx0, cx1, 0, 1, 'fill="#23272d"') + tq(cx0 + 0.05, cx1 - 0.05, 0.07, 0.93, 'fill="#30353c"', 0.001);
-  s += tq(0.2, 0.86, 0.13, 0.87, 'fill="#5c6443" stroke="#efe9d6" stroke-width="1.4"', 0.003);
-  for (const [x, t] of [[0.23, 0.17], [0.83, 0.17], [0.23, 0.83]]) { const [a2, b2] = P(...T(x, t)); s += `<circle cx="${a2}" cy="${b2}" r="2.2" fill="#caa85c"/>`; }
-  s += tq(0.33, 0.73, 0.26, 0.74, 'fill="#dccb98"', 0.004) + tq(0.345, 0.715, 0.29, 0.71, 'fill="#22322f"', 0.005);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const a2 = 0.36 + i * 0.12, t0 = 0.33 + j * 0.19;
-    s += tq(a2, a2 + 0.1, t0, t0 + 0.15, `fill="${i === 0 && j === 0 ? '#eadcae' : (i === 1 && j === 1) || (i === 0 && j === 1) ? '#3f62ad' : '#3a4048'}" stroke="#141a1a" stroke-width=".6"`, 0.006); }
-  for (const t of [0.32, 0.51]) s += `<line x1="${P(...T(0.36, t + 0.08))[0]}" y1="${P(...T(0.36, t + 0.08))[1]}" x2="${P(...T(0.7, t + 0.08))[0]}" y2="${P(...T(0.7, t + 0.08))[1]}" stroke="#d8b968" stroke-width="1.2" opacity=".8"/>`;
+  s += tq(cx0, cx1, 0, 1, 'fill="#23272d"') + tq(cx0 + 0.04, cx1 - 0.04, 0.04, 0.96, 'fill="#30353c"', 0.001);
+  // --- miniature of the 3D board, using the explorer's own layout (board units: X across, Z toward the viewer)
+  const MX = (X: number) => 0.1 + ((X + 35) / 70) * 0.86, MT = (Z: number) => 0.08 + ((25.5 - Z) / 48) * 0.84, K = 0.0017;
+  const LT = (X: number, Z: number, h: number): [number, number, number] => { const [x, y, z] = T(MX(X), MT(Z)); return [x, y + h * K, z - h * K * 0.4]; };
+  const top = (X0: number, X1: number, Z0: number, Z1: number, h: number, attrs: string) => poly([LT(X0, Z1, h), LT(X1, Z1, h), LT(X1, Z0, h), LT(X0, Z0, h)], attrs);
+  const blk = (cx: number, cz: number, w: number, d: number, h: number, fill: string, side: string, extra = '') => {
+    const X0 = cx - w / 2, X1 = cx + w / 2, Z0 = cz - d / 2, Z1 = cz + d / 2;
+    return poly([LT(X0, Z1, 0), LT(X1, Z1, 0), LT(X1, Z1, h), LT(X0, Z1, h)], `fill="${side}"`) + top(X0, X1, Z0, Z1, h, `fill="${fill}"${extra}`);
+  };
+  const ln = (a: [number, number], b: [number, number], h: number, attrs: string) => { const [x1, y1] = P(...LT(a[0], a[1], h)), [x2, y2] = P(...LT(b[0], b[1], h)); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" ${attrs}/>`; };
+  // package substrate: olive, white outline, gold corner dots, white edge pads
+  s += poly([LT(-35, 25.5, 0), LT(35, 25.5, 0), LT(35, 25.5, 1.6), LT(-35, 25.5, 1.6)], 'fill="#3e4530"');
+  s += top(-35, 35, -22.5, 25.5, 1.6, 'fill="#59603f"') + top(-34, 34, -21.5, 24.5, 1.61, 'fill="none" stroke="#ece6d4" stroke-width="1"');
+  for (const [X, Z] of [[-32.6, -20], [32.6, -20], [-32.6, 23]]) { const [a2, b2] = P(...LT(X, Z, 1.62)); s += `<circle cx="${a2}" cy="${b2}" r="1.6" fill="#caa85c"/>`; }
+  for (let i = 0; i < 8; i++) for (const Z of [-21.4, 24.4]) s += blk(-26 + i * 7.4, Z, 1.8, 0.8, 1.9, '#f1ede3', '#c9c3b4');
+  for (let i = 0; i < 5; i++) for (const X of [-32.4, 32.4]) s += blk(X, -12.5 + i * 7, 0.8, 1.8, 1.9, '#f1ede3', '#c9c3b4');
+  // die cavity: dark green with a raised gold double frame
+  s += top(-27.4, 27.4, -16.6, 19.6, 1.65, 'fill="#e3d6ad"') + top(-26.6, 26.6, -15.8, 18.8, 1.66, 'fill="#3c3a2c"') + top(-26, 26, -15.2, 18.2, 1.67, 'fill="#1f2d2a"');
+  s += top(-25.8, 25.8, -15.1, 18.1, 2.0, 'fill="none" stroke="#d8bd78" stroke-width="1.3"');
+  // network: routers on a 3 x 2 grid, gold buses between them and to each tile's interface
+  const cell = (sl: number): [number, number] => [(sl % 3 - 1) * 15.5 - 1.3, (Math.floor(sl / 3) - 0.5) * 14.5 + 1.5];
+  const rp = (sl: number): [number, number] => { const [cx, cz] = cell(sl); return [cx - 6.6, cz - 5.8]; };
+  const tp = (sl: number): [number, number] => { const [cx, cz] = cell(sl); return [cx + 1.3, cz + 1.4]; };
+  const bus = (a: [number, number], b: [number, number], n: number) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), px = -dz / L, pz = dx / L; let o = '';
+    for (let i = 0; i < n; i++) { const off = (i - (n - 1) / 2) * 0.55; o += ln([a[0] + px * off, a[1] + pz * off], [b[0] + px * off, b[1] + pz * off], 1.75, 'stroke="#d6b867" stroke-width=".75"'); } return o; };
+  for (let sl = 0; sl < 6; sl++) { const [x, y] = [sl % 3, Math.floor(sl / 3)]; if (x < 2) s += bus(rp(sl), rp(sl + 1), 5); if (y < 1) s += bus(rp(sl), rp(sl + 3), 5); const t2 = tp(sl); s += bus(rp(sl), [t2[0] - 4.2, t2[1] - 4.2], 3); }
+  const ID = [0, 1, 2, 4, 5, 6];
+  for (let sl = 0; sl < 6; sl++) {
+    const id = ID[sl], [cx, cz] = tp(sl);
+    s += top(cx - 5.1, cx + 5.1, cz - 5.1, cz + 5.1, 1.72, 'fill="none" stroke="#e9e5d8" stroke-width=".9" stroke-dasharray="1.2 1.8"');
+    if (id === 1 || id === 4) {
+      s += top(cx - 5.7, cx + 5.7, cz - 5.7, cz + 5.7, 1.73, 'fill="none" stroke="#5b8cff" stroke-width="1.2"');
+      s += blk(cx, cz, 9.9, 9.9, 1.8, '#c7cbd2', '#8e949c') + blk(cx, cz, 9.2, 9.2, 2.2, '#1c2b45', '#121c2e');
+      for (let i = 0; i < 4; i++) s += blk(cx + (i % 2 ? 2.15 : -2.15), cz + (i < 2 ? -2.15 : 2.15), 3.8, 3.8, 2.9, '#2a3039', '#171b21');
+    } else if (id === 0) {
+      s += blk(cx, cz, 9.8, 9.8, 1.8, '#e7e2d4', '#bdb7a8') + blk(cx, cz, 9, 9, 2.7, '#efe9da', '#cfc8b6') + blk(cx, cz, 6.8, 6.8, 3.2, '#c8a457', '#9c7f3c');
+      s += top(cx - 2.6, cx + 2.6, cz - 0.9, cz - 0.3, 3.21, 'fill="#4a3810" opacity=".55"') + top(cx - 1.8, cx + 1.8, cz + 0.4, cz + 0.8, 3.21, 'fill="#4a3810" opacity=".35"');
+    } else if (id === 2) {
+      s += blk(cx, cz - 1.9, 7.9, 5.5, 1.8, '#c9ccd2', '#8e949c') + blk(cx, cz - 1.9, 7.2, 4.8, 2.6, '#2b2f36', '#191c21');
+      s += top(cx - 2.4, cx + 2.4, cz - 2.4, cz - 1.8, 2.61, 'fill="#d5dbe4" opacity=".6"');
+      s += blk(cx, cz + 2.9, 6.4, 2.8, 2.4, '#efe9da', '#cfc8b6');
+    } else if (id === 6) {
+      s += blk(cx, cz + 1.6, 7.4, 3, 3.2, '#16181b', '#0b0c0e');
+      for (let i = 0; i < 6; i++) s += blk(cx - 2.6 + i * 1.04, cz + 1.6, 0.55, 2.2, 3.5, '#d8b968', '#a88a3e');
+      s += blk(cx, cz - 2.7, 5, 3, 2.3, '#2a2326', '#171316') + top(cx - 1.8, cx + 1.8, cz - 3.1, cz - 2.6, 2.31, 'fill="#ff9d9d" opacity=".55"');
+    } else {
+      s += blk(cx, cz, 3.4, 3.4, 2.2, '#1f252c', '#12161a');
+    }
+  }
+  for (let sl = 0; sl < 6; sl++) { const [rx, rz] = rp(sl); s += blk(rx, rz, 4.4, 4.4, 1.85, '#cfd2d8', '#8e949c') + blk(rx, rz, 3.6, 3.6, 2.6, '#353a42', '#1e2227'); }
+  s += poly([T(0.08, 0.06), T(0.34, 0.06), T(0.62, 0.94), T(0.4, 0.94)], 'fill="#ffffff" opacity=".07"');
   { const [gx2, gy2] = P(...T(0.6, 0.45)); s += `<ellipse cx="${gx2}" cy="${gy2}" rx="60" ry="22" fill="#fff" opacity=".12" filter="url(#soft)"/>`; }
   // lid, hinged at the back edge, opened up and back
   const hb = T(0, 1)[1], hz = cz1;

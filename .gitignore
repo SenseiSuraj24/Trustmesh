@@ -1,0 +1,9 @@
+build/
+node_modules/
+web/dist/
+web/dist-single/
+__pycache__/
+*.pyc
+.pytest_cache/
+test-results/
+playwright-report/

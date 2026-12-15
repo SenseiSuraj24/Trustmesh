@@ -1,0 +1,17 @@
+{
+ "sha3_vectors": 14,
+ "sha3_all_pass": true,
+ "mesh_flits": 804,
+ "mesh_errors": 0,
+ "mesh_pass": true,
+ "pytest_count": 16,
+ "pytest_pass": true,
+ "rtl_files": 12,
+ "rtl_lines": 706,
+ "tb_lines": 121,
+ "python_lines": 611,
+ "imem_bytes": 2048,
+ "firmware_instructions": 73,
+ "scenarios": 4,
+ "all_hw_sw_agree": true
+}

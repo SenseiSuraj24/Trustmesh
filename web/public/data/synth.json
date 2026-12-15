@@ -1,0 +1,105 @@
+{
+ "tool": "Yosys 0.33",
+ "target": "Xilinx 7-series (synth_xilinx -family xc7), post-synthesis, not placed and routed",
+ "blocks": {
+  "keccak_round": {
+   "lut": 2304,
+   "ff": 0,
+   "carry4": 0,
+   "bram": 0,
+   "lutram": 0,
+   "muxf": 64,
+   "label": "Keccak-f round (combinational)"
+  },
+  "sha3_256": {
+   "lut": 4724,
+   "ff": 1621,
+   "carry4": 4,
+   "bram": 0,
+   "lutram": 0,
+   "muxf": 259,
+   "label": "SHA3-256 engine"
+  },
+  "noc_router": {
+   "lut": 2222,
+   "ff": 979,
+   "carry4": 144,
+   "bram": 0,
+   "lutram": 0,
+   "muxf": 1321,
+   "label": "Mesh router (one of six)"
+  },
+  "noc_mesh": {
+   "lut": 10739,
+   "ff": 3955,
+   "carry4": 1200,
+   "bram": 0,
+   "lutram": 0,
+   "muxf": 2797,
+   "label": "Whole mesh (6 routers)"
+  },
+  "rv32i_core": {
+   "lut": 1566,
+   "ff": 1099,
+   "carry4": 73,
+   "bram": 0,
+   "lutram": 0,
+   "muxf": 273,
+   "label": "RV32I core"
+  },
+  "attest_agent": {
+   "lut": 5059,
+   "ff": 2284,
+   "carry4": 8,
+   "bram": 0,
+   "lutram": 0,
+   "muxf": 682,
+   "label": "Attestation agent"
+  },
+  "tile_cpu": {
+   "lut": 5170,
+   "ff": 2285,
+   "carry4": 8,
+   "bram": 0,
+   "lutram": 0,
+   "muxf": 770,
+   "label": "CPU tile (core + memories + NI + agent)"
+  },
+  "tile_mem": {
+   "lut": 68,
+   "ff": 22,
+   "carry4": 8,
+   "bram": 1,
+   "lutram": 0,
+   "muxf": 15,
+   "label": "Memory tile + gate"
+  },
+  "tile_rot": {
+   "lut": 8789,
+   "ff": 2447,
+   "carry4": 55,
+   "bram": 0,
+   "lutram": 0,
+   "muxf": 1324,
+   "label": "Root of trust"
+  },
+  "tile_ext": {
+   "lut": 3,
+   "ff": 93,
+   "carry4": 0,
+   "bram": 0,
+   "lutram": 0,
+   "muxf": 0,
+   "label": "Untrusted port"
+  },
+  "soc_top": {
+   "lut": 29722,
+   "ff": 10387,
+   "carry4": 1279,
+   "bram": 1,
+   "lutram": 0,
+   "muxf": 6042,
+   "label": "Whole SoC"
+  }
+ }
+}

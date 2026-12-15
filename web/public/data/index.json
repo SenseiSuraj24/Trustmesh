@@ -1,0 +1,42 @@
+{
+ "scenarios": [
+  {
+   "id": "normal",
+   "title": "Boot and attest",
+   "summary": "The root of trust challenges CPU A. CPU A measures its own firmware and proves it. Access to shared memory is then granted; CPU B was never enrolled and stays refused.",
+   "cycles": 9000,
+   "events": 280,
+   "all_hw_sw_agree": true
+  },
+  {
+   "id": "tamper",
+   "title": "Tampered firmware",
+   "summary": "One bit of CPU A's instruction memory is flipped in a region the program never executes. The program still runs, but the measurement no longer matches and access is refused.",
+   "cycles": 9000,
+   "events": 226,
+   "all_hw_sw_agree": true
+  },
+  {
+   "id": "revoke",
+   "title": "Revoke and re-attest",
+   "summary": "After CPU A has been granted access, the root of trust revokes it. The next request is refused. A fresh attestation restores access.",
+   "cycles": 14000,
+   "events": 433,
+   "all_hw_sw_agree": true
+  },
+  {
+   "id": "forged",
+   "title": "Forged control packet",
+   "summary": "A device on the untrusted port pretends to be the root of trust and sends a GRANT for CPU B, then tries a direct write. The memory gate rejects both.",
+   "cycles": 9000,
+   "events": 293,
+   "all_hw_sw_agree": true
+  }
+ ],
+ "verifier": {
+  "alg": "ML-DSA-65",
+  "kem": "ML-KEM-768",
+  "verifier_key_id": "302ca6b8d4efaba2",
+  "vendor_key_id": "c20f730902d5bf25"
+ }
+}

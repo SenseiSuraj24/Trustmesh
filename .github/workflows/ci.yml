@@ -1,0 +1,33 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y iverilog yosys
+      - name: Install
+        run: make setup
+      - name: RTL unit tests (SHA3 vs hashlib, mesh scoreboard)
+        run: make provision rtl-test
+      - name: Scenario traces with RTL <-> software co-check
+        run: make traces
+      - name: Synthesis (Yosys, Xilinx 7-series)
+        run: make synth
+      - name: Verifier, API and co-simulation tests
+        run: make verifier-test
+      - name: Facts
+        run: make facts
+      - name: Build site
+        run: make web
+      - name: Browser tests (incl. axe accessibility)
+        run: cd web && npx playwright install --with-deps chromium && npx playwright test
+      - name: Single-file build
+        run: make single
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: "web/dist\nweb/dist-single/index.html" }

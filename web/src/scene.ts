@@ -271,7 +271,6 @@ export function mountScene(host: HTMLElement) {
       <div class="eng-top"><span class="av" aria-hidden="true">${esc(initials)}</span><div><h3 id="eng-name">${esc(profile.name)}</h3><p class="role">${esc(profile.role)}</p></div></div>
       <p>${esc(profile.bio)}</p>
       <p class="links">${profile.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</p>
-      <p class="eng-note">Edit <code>web/src/profile.ts</code> to put your own details here.</p>
     </aside>
   </div>`;
   const scene = host.querySelector<HTMLElement>('#scene')!, stage = host.querySelector<HTMLElement>('#stage')!, svgEl = stage.querySelector('svg')!;
